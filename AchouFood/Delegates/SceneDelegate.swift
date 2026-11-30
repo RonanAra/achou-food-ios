@@ -15,6 +15,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = (scene as? UIWindowScene) else { return }
+        StorageManager.shared.save(value: "Av. das Estrelas, 567 - Canela, RS", forKey: "userAddress")
         let window = UIWindow(windowScene: windowScene)
         self.deliveryScenesCoordinator = DeliveryScenesCoordinator()
         window.rootViewController = self.deliveryScenesCoordinator?.start()
