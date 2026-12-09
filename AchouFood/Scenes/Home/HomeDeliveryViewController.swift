@@ -6,27 +6,57 @@
 //
 
 import UIKit
+import SnapKit
 
 class HomeDeliveryViewController: UIViewController {
+
+    private var homeView: HomeDeliveryView
+    private var viewModel: HomeDeliveryViewModel
+    private var coordinator: DeliveryScenesCoordinator
+
+    public init(
+        viewModel: HomeDeliveryViewModel,
+        homeView: HomeDeliveryView,
+        coordinator: DeliveryScenesCoordinator
+    ) {
+        self.viewModel = viewModel
+        self.homeView = homeView
+        self.coordinator = coordinator
+        super.init(nibName: nil, bundle: nil)
+    }
     
-    private var homeDeliveryView: HomeDeliveryView?
-    
-    override func loadView() {
-        self.homeDeliveryView = HomeDeliveryView()
-        self.view = self.homeDeliveryView
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: false)
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        buildLayout()
     }
-    
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         navigationController?.setNavigationBarHidden(false, animated: false)
+    }
+}
+
+extension HomeDeliveryViewController: ViewCodeProtocol {
+    func setViewHierarchy() {
+        self.view.addSubview(homeView)
+    }
+    
+    func setViewConstraints() {
+        homeView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+    }
+    
+    func setViewConfigs() {
+        self.view.backgroundColor = Color.redDark
     }
 }

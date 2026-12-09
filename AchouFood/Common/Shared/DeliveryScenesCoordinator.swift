@@ -7,15 +7,12 @@
 
 import UIKit
 
-class DeliveryScenesCoordinator {
+public class DeliveryScenesCoordinator {
     
     private var navigationController: UINavigationController?
     
     func start() -> UINavigationController? {
-        self.navigationController = UINavigationController(
-            rootViewController: HomeDeliveryViewController()
-        )
-        
+        self.navigationController = HomeDeliveryFactory.make(coordinator: self)
         return self.navigationController
     }
 }
