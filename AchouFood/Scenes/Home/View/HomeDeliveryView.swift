@@ -32,6 +32,8 @@ fileprivate struct Constants {
 class HomeDeliveryView: UIView {
     
     private var selectViewMode: DisplayStyle = .list
+    private var searchText: String = String()
+    private var places: [Place]?
     
     private lazy var headerView: UIView = {
         let view = UIView()
@@ -105,8 +107,7 @@ class HomeDeliveryView: UIView {
         view.leftView = iconContainer
         view.leftViewMode = .always
         view.clearButtonMode = .whileEditing
-        view.delegate = self
-        
+        view.addTarget(self, action: #selector(textDidChanged(_:)), for: .editingChanged)
         return view
     }()
     
@@ -122,6 +123,12 @@ class HomeDeliveryView: UIView {
         view.layer.borderWidth = 2.0
         view.layer.borderColor = UIColor.white.cgColor
         view.addTarget(self, action: #selector(handleToggle), for: .valueChanged)
+        return view
+    }()
+    
+    private lazy var loadingView: UIActivityIndicatorView = {
+        let view = UIActivityIndicatorView(style: .large)
+        view.isHidden = true
         return view
     }()
     
@@ -149,11 +156,26 @@ class HomeDeliveryView: UIView {
         scrollView.setContentOffset(CGPoint(x: offsetX, y: 0), animated: true)
     }
     
-    private func showPlaces(_ places: [Place]) {
+    @objc
+    private func textDidChanged(_ textField: UITextField) {
+        searchText = textField.text ?? ""
+        filter(by: searchText)
+    }
+    
+    private func showPlaces() {
+        guard let places = places else { return }
         if (selectViewMode == .list) {
             listView.showList(with: places)
         } else {
             //Apresentacao dos locais no map
+        }
+    }
+    
+    private func filter(by searchText: String) {
+        if (selectViewMode == .list) {
+            listView.filter(by: searchText)
+        } else {
+            
         }
     }
 }
@@ -161,7 +183,18 @@ class HomeDeliveryView: UIView {
 extension HomeDeliveryView {
     public func setup(with places: [Place]?) {
         guard let places = places else { return }
-        showPlaces(places)
+        self.places = places
+        showPlaces()
+    }
+    
+    public func startLoading() {
+        loadingView.startAnimating()
+        loadingView.isHidden = false
+    }
+    
+    public func stopLoading() {
+        loadingView.stopAnimating()
+        loadingView.isHidden = true
     }
 }
 
@@ -171,6 +204,7 @@ extension HomeDeliveryView: ViewCodeProtocol {
         addSubview(scrollView)
         addSubview(searchTextField)
         addSubview(toggleView)
+        addSubview(loadingView)
         scrollView.addSubview(contentView)
         contentView.addSubview(listView)
         contentView.addSubview(mapView)
@@ -237,6 +271,11 @@ extension HomeDeliveryView: ViewCodeProtocol {
             make.top.bottom.trailing.equalToSuperview()
             make.width.equalTo(scrollView)
         }
+        
+        loadingView.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+            make.height.equalTo(80.0)
+        }
     }
     
     func setViewConfigs() {
@@ -245,21 +284,5 @@ extension HomeDeliveryView: ViewCodeProtocol {
         scrollView.layer.cornerRadius = Constants.cornerRadius
         scrollView.layer.masksToBounds = true
         scrollView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-    }
-}
-
-extension HomeDeliveryView: UITextFieldDelegate {
-    func textField(_ textField: UITextField,
-                   shouldChangeCharactersInRanges ranges: [NSValue],
-                   replacementString string: String) -> Bool {
-        return true
-    }
-    
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        return true
-    }
-    
-    func textFieldShouldClear(_ textField: UITextField) -> Bool {
-        return true
     }
 }
