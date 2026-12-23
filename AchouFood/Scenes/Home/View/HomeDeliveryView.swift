@@ -38,6 +38,7 @@ class HomeDeliveryView: UIView {
     private var selectViewMode: DisplayStyle = .list
     private var searchText: String = String()
     private var places: [Place]?
+    var onSelectedPlace: ((Place) -> Void)?
     var selectedPlace: Place?
     
     private lazy var headerView: UIView = {
@@ -82,6 +83,9 @@ class HomeDeliveryView: UIView {
     
     private lazy var listView: ListPlacesView = {
         let view = ListPlacesView()
+        view.onCellTouched = { [weak self] place in
+            self?.onSelectedPlace?(place)
+        }
         view.backgroundColor = Color.gray100
         return view
     }()
@@ -100,11 +104,13 @@ class HomeDeliveryView: UIView {
     
     private lazy var placeDetailMapView: PlaceDetailMapView = {
         let view = PlaceDetailMapView()
+        let gesture = UITapGestureRecognizer(target: self, action: #selector(handleMapTapped))
         view.layer.borderColor = Color.gray100.cgColor
         view.layer.cornerRadius = 20
         view.clipsToBounds = true
         view.layer.borderWidth = 2.0
         view.isHidden = true
+        view.addGestureRecognizer(gesture)
         view.isUserInteractionEnabled = true
         return view
     }()
@@ -207,6 +213,11 @@ class HomeDeliveryView: UIView {
     private func setPlaceDetails(with place: Place) {
         self.selectedPlace = place
         self.placeDetailMapView.setup(place: place)
+    }
+    
+    @objc private func handleMapTapped() {
+        guard let place = selectedPlace else { return }
+        onSelectedPlace?(place)
     }
 }
 

@@ -38,11 +38,18 @@ class HomeDeliveryViewController: UIViewController {
         super.viewDidLoad()
         buildLayout()
         loadPlaces()
+        bindActions()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         navigationController?.setNavigationBarHidden(false, animated: false)
+    }
+    
+    private func bindActions() {
+        homeView.onSelectedPlace = { [weak self] place in
+            self?.coordinator.navigateToPlaceDetail(place: place)
+        }
     }
 }
 
