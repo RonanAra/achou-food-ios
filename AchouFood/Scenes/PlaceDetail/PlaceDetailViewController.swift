@@ -20,6 +20,7 @@ class PlaceDetailViewController: UIViewController {
         self.place = placeModel
         self.placeDetailView = placeDetailView
         self.coordinator = coordinator
+        self.placeDetailView.setup(place: place)
         super.init(nibName: nil, bundle: nil)
     }
     
