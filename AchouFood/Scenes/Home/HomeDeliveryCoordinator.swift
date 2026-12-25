@@ -5,6 +5,6 @@
 //  Created by Ronan Fernandes on 23/12/26.
 //
 
-public protocol PlaceDetailCoordinatorProtocol: AnyObject {
+public protocol HomeDeliveryCoordinator: AnyObject {
     func navigateToPlaceDetail(place: Place)
 }
